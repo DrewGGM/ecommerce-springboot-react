@@ -41,9 +41,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <Paper component="form" onSubmit={submit} noValidate sx={{ p: 4, maxWidth: 420, mx: 'auto' }}>
+    <Paper component="form" onSubmit={submit} noValidate sx={{ p: { xs: 3, sm: 4 }, maxWidth: 420, mx: 'auto', mt: { sm: 4 } }}>
       <Stack spacing={2}>
-        <Typography variant="h5">{isRegister ? 'Create account' : 'Sign in'}</Typography>
+        <Stack spacing={0.5}>
+          <Typography variant="h5" component="h1">{isRegister ? 'Create account' : 'Sign in'}</Typography>
+          <Typography color="text.secondary">
+            {isRegister ? 'You need an account to place orders.' : 'Sign in to place orders and see your history.'}
+          </Typography>
+        </Stack>
         {error && <Alert severity="error">{error}</Alert>}
         {isRegister && (
           <TextField label="Name" value={form.name} onChange={update('name')}
@@ -53,7 +58,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           error={!!errors.email} helperText={errors.email} />
         <TextField label="Password" type="password" value={form.password} onChange={update('password')}
           error={!!errors.password} helperText={errors.password} />
-        <Button type="submit" variant="contained" disabled={submitting}>
+        <Button type="submit" variant="contained" size="large" disabled={submitting}>
           {submitting ? 'Please wait…' : isRegister ? 'Register' : 'Sign in'}
         </Button>
         <Typography variant="body2">

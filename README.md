@@ -109,6 +109,9 @@ Send the token as `Authorization: Bearer <token>`.
 - **No N+1** in order history: an entity graph loads orders, items and products in one query.
 - **Frontend state.** Two contexts: `AuthContext` (session) and `CartContext` (cart, persisted in
   `localStorage`). Redux would be extra machinery for this amount of shared state.
+- **UI.** One Material UI theme holds colors, type and component defaults. Products have no images in the
+  data model, so each one shows its initials on a color derived from its category name, which also covers
+  categories an admin creates later.
 - **Same origin.** In development Vite proxies `/api`; in Docker nginx does it, so no CORS configuration is needed.
 
 ## Challenges

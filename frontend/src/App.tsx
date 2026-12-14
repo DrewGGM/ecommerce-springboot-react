@@ -22,25 +22,28 @@ export function App() {
   return (
     <>
       <AppBar position="sticky">
-        <Toolbar sx={{ gap: 1, flexWrap: 'wrap' }}>
-          <Typography variant="h6" component={RouterLink} to="/" sx={{ color: 'inherit', textDecoration: 'none', flexGrow: 1 }}>
-            Shop
-          </Typography>
-          <Button color="inherit" component={RouterLink} to="/cart">
-            <Badge badgeContent={count} color="secondary">Cart</Badge>
-          </Button>
-          {user ? (
-            <>
-              <Button color="inherit" component={RouterLink} to="/orders">My orders</Button>
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{user.name}</Box>
-              <Button color="inherit" onClick={logout}>Sign out</Button>
-            </>
-          ) : (
-            <Button color="inherit" component={RouterLink} to="/login">Sign in</Button>
-          )}
-        </Toolbar>
+        <Container>
+          <Toolbar disableGutters sx={{ gap: 1 }}>
+            <Typography component={RouterLink} to="/"
+              sx={{ color: 'primary.main', textDecoration: 'none', flexGrow: 1, fontSize: 24, fontWeight: 800, letterSpacing: '-0.04em' }}>
+              Shop
+            </Typography>
+            {user && (
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, color: 'text.secondary', mr: 1 }}>
+                Hi, {user.name}
+              </Box>
+            )}
+            {user && <Button color="inherit" component={RouterLink} to="/orders">My orders</Button>}
+            <Button color="inherit" component={RouterLink} to="/cart">
+              <Badge badgeContent={count} color="secondary">Cart</Badge>
+            </Button>
+            {user
+              ? <Button color="inherit" onClick={logout}>Sign out</Button>
+              : <Button variant="contained" component={RouterLink} to="/login">Sign in</Button>}
+          </Toolbar>
+        </Container>
       </AppBar>
-      <Container sx={{ py: 4 }}>
+      <Container sx={{ py: { xs: 3, md: 5 } }}>
         <Routes>
           <Route path="/" element={<ProductsPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />

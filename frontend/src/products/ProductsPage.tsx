@@ -1,15 +1,15 @@
-import { Alert, Button, Card, CardActions, CardContent, Chip, CircularProgress, Grid, Pagination, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, Card, CardActionArea, CardContent, CircularProgress, Grid, Pagination, Paper, Stack, TextField, Typography } from '@mui/material'
 import { useState, type FormEvent } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { formatPrice } from '../api'
-import { useCart } from '../cart/CartContext'
 import type { Page, Product } from '../types'
 import { useApiQuery } from '../useApiQuery'
+import { AddToCartButton } from './AddToCartButton'
+import { ProductSwatch } from './ProductSwatch'
 
 const EMPTY_FILTERS = { name: '', category: '', minPrice: '', maxPrice: '' }
 
 export function ProductsPage() {
-  const { add } = useCart()
   const [draft, setDraft] = useState(EMPTY_FILTERS)
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [page, setPage] = useState(0)
@@ -37,35 +37,54 @@ export function ProductsPage() {
 
   return (
     <Stack spacing={3}>
-      <Stack component="form" onSubmit={search} direction={{ xs: 'column', md: 'row' }} spacing={2}>
-        <TextField label="Name" value={draft.name} onChange={update('name')} size="small" />
-        <TextField label="Category" value={draft.category} onChange={update('category')} size="small" />
-        <TextField label="Min price" type="number" value={draft.minPrice} onChange={update('minPrice')} size="small"
-          error={!!rangeError} helperText={rangeError} slotProps={{ htmlInput: { min: 0 } }} />
-        <TextField label="Max price" type="number" value={draft.maxPrice} onChange={update('maxPrice')} size="small"
-          error={!!rangeError} slotProps={{ htmlInput: { min: 0 } }} />
-        <Button type="submit" variant="contained">Search</Button>
-        <Button onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); setRangeError(''); setPage(0) }}>Clear</Button>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <Typography variant="h4" component="h1">Products</Typography>
+        {data && (
+          <Typography color="text.secondary">
+            {data.page.totalElements} {data.page.totalElements === 1 ? 'product' : 'products'}
+          </Typography>
+        )}
       </Stack>
+
+      <Paper component="form" onSubmit={search} sx={{ p: 2 }}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'flex-start' } }}>
+          <TextField label="Name" value={draft.name} onChange={update('name')} size="small" sx={{ flex: 2 }} />
+          <TextField label="Category" value={draft.category} onChange={update('category')} size="small" sx={{ flex: 1.5 }} />
+          <TextField label="Min price" type="number" value={draft.minPrice} onChange={update('minPrice')} size="small"
+            error={!!rangeError} helperText={rangeError} slotProps={{ htmlInput: { min: 0 } }} sx={{ flex: 1 }} />
+          <TextField label="Max price" type="number" value={draft.maxPrice} onChange={update('maxPrice')} size="small"
+            error={!!rangeError} slotProps={{ htmlInput: { min: 0 } }} sx={{ flex: 1 }} />
+          <Stack direction="row" spacing={1}>
+            <Button type="submit" variant="contained" sx={{ flex: { xs: 1, md: 'none' } }}>Search</Button>
+            <Button onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); setRangeError(''); setPage(0) }}>
+              Clear
+            </Button>
+          </Stack>
+        </Stack>
+      </Paper>
 
       {loading && <CircularProgress sx={{ alignSelf: 'center' }} />}
       {error && <Alert severity="error">{error}</Alert>}
-      {data && data.content.length === 0 && <Alert severity="info">No products match these filters.</Alert>}
+      {data && data.content.length === 0 && (
+        <Alert severity="info">No products match these filters. Try a wider price range or clear the filters.</Alert>
+      )}
 
       {data && !loading && (
         <Grid container spacing={2}>
           {data.content.map((product) => (
-            <Grid key={product.id} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <CardContent sx={{ flexGrow: 1 }}>
-                  <Chip label={product.category} size="small" sx={{ mb: 1 }} />
-                  <Typography variant="h6">{product.name}</Typography>
-                  <Typography color="primary" sx={{ fontWeight: 'bold' }}>{formatPrice(product.price)}</Typography>
-                </CardContent>
-                <CardActions>
-                  <Button component={RouterLink} to={`/products/${product.id}`}>Details</Button>
-                  <Button variant="contained" onClick={() => add(product)}>Add to cart</Button>
-                </CardActions>
+            <Grid key={product.id} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
+              <Card variant="outlined" sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <CardActionArea component={RouterLink} to={`/products/${product.id}`} sx={{ flexGrow: 1, alignItems: 'stretch' }}>
+                  <Box sx={{ p: 1.5, pb: 0 }}><ProductSwatch product={product} size="medium" /></Box>
+                  <CardContent>
+                    <Typography variant="body2" color="text.secondary">{product.category}</Typography>
+                    <Typography variant="h6" component="h2" sx={{ lineHeight: 1.25 }}>{product.name}</Typography>
+                  </CardContent>
+                </CardActionArea>
+                <Stack direction="row" sx={{ px: 2, pb: 2, justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Typography sx={{ fontWeight: 700, fontSize: 18 }}>{formatPrice(product.price)}</Typography>
+                  <AddToCartButton product={product} />
+                </Stack>
               </Card>
             </Grid>
           ))}
